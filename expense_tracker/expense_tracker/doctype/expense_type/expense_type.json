@@ -6,18 +6,19 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "section_break_y7na"
+  "expense_name"
  ],
  "fields": [
   {
-   "fieldname": "section_break_y7na",
-   "fieldtype": "Section Break"
+   "fieldname": "expense_name",
+   "fieldtype": "Data",
+   "label": "expense_name"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-03-14 14:39:53.888461",
+ "modified": "2026-03-14 16:10:09.473562",
  "modified_by": "Administrator",
  "module": "Expense Tracker",
  "name": "Expense Type",
