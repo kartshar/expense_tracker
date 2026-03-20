@@ -6,8 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "wallet_name",
-  "current_balance",
-  "openning_balance"
+  "current_balance"
  ],
  "fields": [
   {
@@ -19,17 +18,12 @@
    "fieldname": "current_balance",
    "fieldtype": "Currency",
    "label": "Current_balance"
-  },
-  {
-   "fieldname": "openning_balance",
-   "fieldtype": "Currency",
-   "label": "openning balance"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-03-14 15:29:57.117099",
+ "modified": "2026-03-18 16:34:32.620021",
  "modified_by": "Administrator",
  "module": "Expense Tracker",
  "name": "Wallet",

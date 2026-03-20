@@ -148,6 +148,12 @@ app_license = "mit"
 # Scheduled Tasks
 # ---------------
 
+
+scheduler_events = {
+    "daily": [
+        "expense_tracker.api.send_test_email"
+    ],
+}
 # scheduler_events = {
 # 	"all": [
 # 		"expense_tracker.tasks.all"

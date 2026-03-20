@@ -1,14 +1,15 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2026-03-14 15:14:50.850989",
+ "creation": "2026-03-19 11:42:14.626741",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "date",
   "amount",
   "source",
-  "wallet"
+  "wallet",
+  "email"
  ],
  "fields": [
   {
@@ -31,12 +32,18 @@
    "fieldtype": "Link",
    "label": "Wallet",
    "options": "Wallet"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-03-14 16:02:02.547921",
+ "modified": "2026-03-19 17:19:48.456594",
  "modified_by": "Administrator",
  "module": "Expense Tracker",
  "name": "income",

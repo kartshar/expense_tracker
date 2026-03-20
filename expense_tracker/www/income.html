@@ -1,0 +1,402 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg-deep:      #0a0e1a;
+    --bg-card:      #111827;
+    --bg-input:     #1a2235;
+    --border:       #1f2d45;
+    --border-focus: #c9a84c;
+    --gold:         #c9a84c;
+    --gold-light:   #e8c96a;
+    --gold-glow:    rgba(201,168,76,0.18);
+    --text-primary: #f0ede6;
+    --text-muted:   #7a8ba0;
+    --radius:       14px;
+    --transition:   0.25s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── Nuke every Frappe wrapper ── */
+  html, body { margin: 0 !important; padding: 0 !important; height: 100% !important; overflow-x: hidden !important; }
+
+  body,
+  .navbar, .navbar-default,
+  .web-page-content,
+  .page-content,
+  .container, .container-fluid,
+  .frappe-app,
+  #page-income-manager,
+  [data-path="income-manager"],
+  .main-section,
+  section.main-section {
+    background: var(--bg-deep) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Hide Frappe navbar entirely on this page */
+  .navbar { display: none !important; }
+
+  /* ── Ambient glow ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% -5%,  rgba(201,168,76,0.10) 0%, transparent 65%),
+      radial-gradient(ellipse 45% 40% at -5% 90%,  rgba(45,212,160,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Full-page two-column grid ── */
+  .income-page {
+    position: fixed !important;
+    inset: 0 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  /* ══ LEFT PANEL ══ */
+  .income-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 72px 60px;
+    background:
+      radial-gradient(ellipse 90% 70% at 20% 20%, rgba(201,168,76,0.11) 0%, transparent 65%),
+      linear-gradient(155deg, #0d1525 0%, #0a0e1a 100%);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    animation: heroIn 0.7s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateX(-28px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .hero-eyebrow {
+    font-size: 0.70rem;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 18px;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.4rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.18;
+    margin: 0 0 22px;
+  }
+
+  .hero-title span { color: var(--gold); }
+
+  .hero-divider {
+    width: 44px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    border-radius: 2px;
+    margin-bottom: 28px;
+  }
+
+  .hero-desc {
+    font-size: 0.96rem;
+    color: var(--text-muted);
+    line-height: 1.75;
+    max-width: 380px;
+    margin-bottom: 56px;
+  }
+
+  .hero-stats { display: flex; gap: 40px; }
+  .stat { display: flex; flex-direction: column; gap: 5px; }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-size: 0.70rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  /* ══ RIGHT PANEL ══ */
+  .income-form-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 72px 60px;
+    background: var(--bg-card);
+    overflow-y: auto;
+    animation: formIn 0.7s cubic-bezier(.22,1,.36,1) 0.08s both;
+  }
+
+  @keyframes formIn {
+    from { opacity: 0; transform: translateX(28px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .form-eyebrow {
+    font-size: 0.70rem;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  .income-form-panel h2 {
+    font-family: 'Playfair Display', serif !important;
+    font-size: 2.1rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 10px !important;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .income-form-panel h2::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    border-radius: 2px;
+    margin-top: 12px;
+    margin-bottom: 36px;
+  }
+
+  .income-form-panel input[type="date"],
+  .income-form-panel input[type="number"],
+  .income-form-panel input[type="text"],
+  .income-form-panel select {
+    width: 100% !important;
+    display: block !important;
+    padding: 14px 18px !important;
+    margin: 8px 0 !important;
+    background: var(--bg-input) !important;
+    border: 1.5px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    color: var(--text-primary) !important;
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 0.94rem !important;
+    font-weight: 400 !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition) !important;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .income-form-panel input::placeholder { color: var(--text-muted) !important; }
+
+  .income-form-panel input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.55) sepia(1) hue-rotate(10deg) saturate(2);
+    cursor: pointer;
+  }
+
+  .income-form-panel input:focus,
+  .income-form-panel select:focus {
+    border-color: var(--border-focus) !important;
+    background: #1e2b40 !important;
+    box-shadow: 0 0 0 4px var(--gold-glow) !important;
+  }
+
+  .income-form-panel select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a8ba0' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+    background-size: 14px !important;
+    padding-right: 42px !important;
+  }
+
+  .income-form-panel select option { background: #1a2235; color: var(--text-primary); }
+
+  .income-form-panel button {
+    width: 100% !important;
+    margin-top: 14px !important;
+    padding: 15px 24px !important;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%) !important;
+    color: #0a0e1a !important;
+    border: none !important;
+    border-radius: var(--radius) !important;
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 0.96rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.4px !important;
+    cursor: pointer !important;
+    position: relative !important;
+    overflow: hidden !important;
+    transition: transform var(--transition), box-shadow var(--transition), filter var(--transition) !important;
+    box-shadow: 0 4px 24px rgba(201,168,76,0.35) !important;
+  }
+
+  .income-form-panel button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+
+  .income-form-panel button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 34px rgba(201,168,76,0.50) !important;
+    filter: brightness(1.06) !important;
+  }
+
+  .income-form-panel button:hover::before { opacity: 1; }
+  .income-form-panel button:active { transform: translateY(0) scale(0.98) !important; }
+
+  .income-form-panel input,
+  .income-form-panel select,
+  .income-form-panel button { animation: fieldIn 0.5s cubic-bezier(.22,1,.36,1) both; }
+  .income-form-panel input:nth-of-type(1) { animation-delay: 0.15s; }
+  .income-form-panel input:nth-of-type(2) { animation-delay: 0.22s; }
+  .income-form-panel input:nth-of-type(3) { animation-delay: 0.29s; }
+  .income-form-panel select               { animation-delay: 0.36s; }
+  .income-form-panel button               { animation-delay: 0.43s; }
+
+  @keyframes fieldIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .income-page { grid-template-columns: 1fr !important; overflow-y: auto; }
+    .income-hero { padding: 48px 28px 36px; border-right: none; border-bottom: 1px solid var(--border); }
+    .income-form-panel { padding: 40px 28px 56px; }
+  }
+
+  .msgprint-dialog .modal-content {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text-primary) !important;
+    border-radius: var(--radius) !important;
+  }
+</style>
+
+<div class="income-page">
+
+  <!-- LEFT: Hero Panel -->
+  <div class="income-hero">
+    <div class="hero-eyebrow">Expense Tracker</div>
+    <h1 class="hero-title">Track Every<br><span>Rupee</span><br>You Earn</h1>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">
+      Log your income sources, assign them to wallets, and stay on top of your finances — all in one place.
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-value">∞</span>
+        <span class="stat-label">Sources</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">0₹</span>
+        <span class="stat-label">Lost Track</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">100%</span>
+        <span class="stat-label">In Control</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Form Panel -->
+  <div class="income-form-panel">
+    <div class="form-eyebrow">New Entry</div>
+    <h2>💰 Income </h2>
+
+    <input type="date" id="date">
+    <input type="number" id="amount" placeholder="Amount">
+    <input type="text" id="source" placeholder="Source">
+    <input type="text" id="email" placeholder="Email">
+
+    <select id="wallet">
+        <option value="">-- Select Wallet --</option>
+    </select>
+
+    <button onclick="addIncome()">Add Income</button>
+  </div>
+
+</div>
+
+<script>
+
+ frappe.ready(function() {
+     loadWallets();
+ });
+
+function addIncome() {
+    const date = document.getElementById("date").value;
+    const amount = document.getElementById("amount").value;
+    const source = document.getElementById("source").value;
+    const wallet = document.getElementById("wallet").value;
+    const email = document.getElementById("email").value;
+
+    if (!date || !amount || !source || !wallet) {
+        frappe.msgprint("Please fill all fields");
+        return;
+    }
+
+    frappe.call({
+        method: "expense_tracker.api.add_income",
+        args: {
+            date: date,
+            amount: amount,
+            source: source,
+            wallet: wallet,
+            email: email
+        },
+        callback: function() {
+            frappe.msgprint("✅ Income added & wallet updated");
+
+            document.getElementById("date").value = "";
+            document.getElementById("amount").value = "";
+            document.getElementById("source").value = "";
+            document.getElementById("wallet").value = "";
+            document.getElementById("email").value = "";
+        }
+    });
+}
+
+function loadWallets() {
+    frappe.call({
+        method: "expense_tracker.api.get_wallets",
+        callback: function(r) {
+            let walletSelect = document.getElementById("wallet");
+            walletSelect.innerHTML = '<option value="">-- Select Wallet --</option>';
+
+            if (r.message) {
+                r.message.forEach(w => {
+                    walletSelect.innerHTML += `<option value="${w.name}">${w.name}</option>`;
+                });
+            }
+        }
+    });
+}
+
+
+</script>
+
+{% endblock %}
